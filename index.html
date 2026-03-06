@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Activity Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">PROJECT OPERATIONS BOARD</p>
+          <h1>Track งานในโปรเจคแบบละเอียดระดับชั่วโมง</h1>
+          <p class="hero-copy">
+            วางแผนลำดับก่อนหลัง ดูสิ่งที่ต้องทำวันนี้ งานที่ต้องทำตอนนี้
+            และตรวจสอบงานที่ติด dependency ได้ในหน้าจอเดียว
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="notificationButton" class="primary-button" type="button">
+            เปิดแจ้งเตือนเบราว์เซอร์
+          </button>
+          <button id="seedButton" class="secondary-button" type="button">
+            โหลดตัวอย่าง
+          </button>
+          <button id="resetButton" class="danger-button" type="button">
+            ล้างข้อมูล
+          </button>
+        </div>
+      </header>
+
+      <section class="panel dashboard-panel">
+        <div class="section-heading">
+          <div>
+            <p class="section-label">Live Dashboard</p>
+            <h2>สรุปภาพรวมวันนี้</h2>
+          </div>
+          <p id="currentTime" class="current-time"></p>
+        </div>
+        <div id="summaryCards" class="summary-grid"></div>
+        <div id="alertFeed" class="alert-feed"></div>
+      </section>
+
+      <main class="workspace-grid">
+        <section class="panel form-panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-label">Task Editor</p>
+              <h2 id="formTitle">เพิ่ม activity ใหม่</h2>
+            </div>
+            <button id="cancelEditButton" class="ghost-button hidden" type="button">
+              ยกเลิกแก้ไข
+            </button>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <input id="taskId" type="hidden" />
+
+            <label>
+              ชื่อกิจกรรม
+              <input id="title" name="title" type="text" required />
+            </label>
+
+            <label>
+              โปรเจค / หมวดงาน
+              <input id="project" name="project" type="text" placeholder="เช่น Product Launch" />
+            </label>
+
+            <label>
+              รายละเอียด
+              <textarea id="description" name="description" rows="3"></textarea>
+            </label>
+
+            <div class="form-row">
+              <label>
+                เริ่ม
+                <input id="startTime" name="startTime" type="datetime-local" required />
+              </label>
+
+              <label>
+                สิ้นสุด
+                <input id="endTime" name="endTime" type="datetime-local" required />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                สถานะ
+                <select id="status" name="status">
+                  <option value="planned">Planned</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="done">Done</option>
+                </select>
+              </label>
+
+              <label>
+                ความสำคัญ
+                <select id="priority" name="priority">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                ประมาณชั่วโมง
+                <input id="estimatedHours" name="estimatedHours" type="number" min="0.5" step="0.5" value="1" />
+              </label>
+
+              <label>
+                เตือนล่วงหน้า (นาที)
+                <input id="reminderMinutes" name="reminderMinutes" type="number" min="0" step="15" value="60" />
+              </label>
+            </div>
+
+            <label>
+              งานที่ต้องทำก่อน
+              <select id="dependencies" name="dependencies" multiple size="6"></select>
+              <span class="field-hint">กด Ctrl หรือ Cmd เพื่อเลือกหลายงาน</span>
+            </label>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">บันทึก activity</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-column">
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Execution Queue</p>
+                <h2>สิ่งที่ต้องทำตอนนี้ / วันนี้</h2>
+              </div>
+            </div>
+            <div class="queue-grid">
+              <div>
+                <h3>ต้องทำตอนนี้</h3>
+                <div id="nowList" class="stack-list"></div>
+              </div>
+              <div>
+                <h3>วันนี้</h3>
+                <div id="todayList" class="stack-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Task Register</p>
+                <h2>รายการ activity ทั้งหมด</h2>
+              </div>
+              <label class="search-box">
+                <span>ค้นหา</span>
+                <input id="searchInput" type="search" placeholder="ชื่อกิจกรรม หรือโปรเจค" />
+              </label>
+            </div>
+            <div id="taskList" class="task-list"></div>
+          </section>
+        </section>
+
+        <section class="side-column">
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Dependencies</p>
+                <h2>ลำดับก่อนหลัง</h2>
+              </div>
+            </div>
+            <div id="dependencyView" class="dependency-view"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Hour by Hour</p>
+                <h2>Timeline รายวัน</h2>
+              </div>
+              <label>
+                <span class="timeline-label">วันที่</span>
+                <input id="timelineDate" type="date" />
+              </label>
+            </div>
+            <div id="timelineView" class="timeline-view"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">
+        <p>ยังไม่มีข้อมูล</p>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
