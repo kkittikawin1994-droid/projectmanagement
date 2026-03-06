@@ -177,18 +177,19 @@ function renderSummary() {
   const overdueTasks = tasks.filter((task) => isOverdue(task));
 
   const cards = [
-    { label: "กำลังทำอยู่ตอนนี้", value: nowTasks.length, tone: "ready" },
-    { label: "ค้างในวันนี้", value: todayTasks.length, tone: "upcoming" },
-    { label: "ติด dependency", value: blockedTasks.length, tone: "upcoming" },
-    { label: "เลยกำหนด", value: overdueTasks.length, tone: "overdue" },
+    { label: "กำลังทำอยู่ตอนนี้", value: nowTasks.length, tone: "active", detail: "อยู่ในช่วงเวลาปัจจุบัน" },
+    { label: "ค้างในวันนี้", value: todayTasks.length, tone: "upcoming", detail: "งานที่ยังไม่ปิดภายในวันนี้" },
+    { label: "ติด dependency", value: blockedTasks.length, tone: "upcoming", detail: "ยังเริ่มไม่ได้จนกว่างานก่อนหน้าจะเสร็จ" },
+    { label: "เลยกำหนด", value: overdueTasks.length, tone: "overdue", detail: "ต้องรีบเคลียร์เพื่อลดงานค้าง" },
   ];
 
   elements.summaryCards.innerHTML = cards
     .map(
       (card) => `
-        <article class="summary-card">
+        <article class="summary-card ${card.tone}">
           <span>${card.label}</span>
           <strong>${card.value}</strong>
+          <p>${card.detail}</p>
         </article>
       `
     )
@@ -272,14 +273,26 @@ function renderMiniCards(container, tasks, emptyMessage) {
     .map(
       (task) => `
         <article class="mini-card">
-          <strong>${escapeHtml(task.title)}</strong>
-          <p>${escapeHtml(task.project || "Uncategorized")}</p>
-          <div class="pill-row">
-            <span class="pill priority-${task.priority}">${labelForPriority(task.priority)}</span>
+          <div class="mini-card__top">
+            <div>
+              <strong>${escapeHtml(task.title)}</strong>
+              <p class="mini-card__project">${escapeHtml(task.project || "Uncategorized")}</p>
+            </div>
             <span class="pill ${statusTone(task)}">${labelForStatus(task.status)}</span>
           </div>
-          <div class="meta-row">
-            <span>${formatRange(task.startTime, task.endTime)}</span>
+          <div class="pill-row">
+            <span class="pill priority-${task.priority}">${labelForPriority(task.priority)}</span>
+            ${isBlocked(task) ? `<span class="pill upcoming">Blocked</span>` : ""}
+          </div>
+          <div class="task-card__schedule">
+            <div class="data-chip">
+              <span>เวลา</span>
+              <strong>${formatRange(task.startTime, task.endTime)}</strong>
+            </div>
+            <div class="data-chip">
+              <span>ประมาณ</span>
+              <strong>${task.estimatedHours} ชม.</strong>
+            </div>
           </div>
           <div class="task-actions">
             <button class="small-button" data-action="edit" data-id="${task.id}" type="button">แก้ไข</button>
@@ -318,25 +331,34 @@ function renderTaskCard(task) {
 
   return `
     <article class="task-card ${blocked ? "blocked" : ""} ${overdue ? "overdue" : ""}">
-      <div class="task-header">
+      <div class="task-card__top">
         <div>
           <h3>${escapeHtml(task.title)}</h3>
-          <p>${escapeHtml(task.project || "Uncategorized")}</p>
+          <p class="task-card__project">${escapeHtml(task.project || "Uncategorized")}</p>
         </div>
         <div class="pill-row">
           <span class="pill priority-${task.priority}">${labelForPriority(task.priority)}</span>
           <span class="pill ${statusTone(task)}">${labelForStatus(task.status)}</span>
         </div>
       </div>
-      <p>${escapeHtml(task.description || "ไม่มีรายละเอียด")}</p>
-      <div class="meta-row">
-        <span>${formatDateTime(task.startTime)}</span>
-        <span>ถึง</span>
-        <span>${formatDateTime(task.endTime)}</span>
-      </div>
-      <div class="meta-row">
-        <span>ประมาณ ${task.estimatedHours} ชม.</span>
-        <span>เตือนล่วงหน้า ${task.reminderMinutes} นาที</span>
+      <p class="task-card__description">${escapeHtml(task.description || "ไม่มีรายละเอียด")}</p>
+      <div class="task-card__schedule">
+        <div class="data-chip">
+          <span>เริ่ม</span>
+          <strong>${formatDateTime(task.startTime)}</strong>
+        </div>
+        <div class="data-chip">
+          <span>สิ้นสุด</span>
+          <strong>${formatDateTime(task.endTime)}</strong>
+        </div>
+        <div class="data-chip">
+          <span>ประมาณ</span>
+          <strong>${task.estimatedHours} ชม.</strong>
+        </div>
+        <div class="data-chip">
+          <span>เตือนก่อน</span>
+          <strong>${task.reminderMinutes} นาที</strong>
+        </div>
       </div>
       ${
         task.dependencies.length
@@ -382,13 +404,17 @@ function renderDependencies() {
 
       return `
         <article class="dependency-card ${isBlocked(task) ? "blocked" : ""}">
-          <strong>${escapeHtml(task.title)}</strong>
-          <div class="pill-row">
+          <div class="dependency-card__top">
+            <div>
+              <h3 class="dependency-card__title">${escapeHtml(task.title)}</h3>
+              <p class="dependency-card__caption">${escapeHtml(task.project || "Uncategorized")}</p>
+            </div>
             <span class="pill ${isBlocked(task) ? "upcoming" : "ready"}">
               ${isBlocked(task) ? "Blocked" : "Ready"}
             </span>
           </div>
-          ${
+          <div class="dependency-card__body">
+            ${
             dependencyItems.length
               ? `<ul class="dependency-list">
                 ${dependencyItems
@@ -398,8 +424,9 @@ function renderDependencies() {
                   )
                   .join("")}
               </ul>`
-              : `<p>เริ่มได้ทันที ไม่มีงานก่อนหน้า</p>`
+              : `<p class="meta-line">เริ่มได้ทันที ไม่มีงานก่อนหน้า</p>`
           }
+          </div>
         </article>
       `;
     })
@@ -435,6 +462,7 @@ function renderTimeline() {
                           <div class="timeline-task ${isOverdue(task) ? "overdue" : ""}">
                             <strong>${escapeHtml(task.title)}</strong>
                             <div>${formatRange(task.startTime, task.endTime)}</div>
+                            <div class="meta-line">${escapeHtml(task.project || "Uncategorized")}</div>
                           </div>
                         `
                       )
