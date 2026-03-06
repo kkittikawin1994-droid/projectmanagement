@@ -33,4 +33,4 @@ GitHub Pages: `https://kkittikawin1994-droid.github.io/projectmanagement/`
 - ปุ่ม `ล้างข้อมูล` จะลบข้อมูลที่เก็บไว้ใน browser
 - แอปนี้เป็น frontend ล้วน ยังไม่มี backend
 - ถ้าต้องการให้ browser notification ทำงานเสถียรกว่าเดิม ให้เปิดผ่าน `localhost` เช่น `python3 -m http.server 4173`
-- ถ้าต้องการรันผ่าน GitHub ให้เปิด GitHub Pages ของ repo นี้และใช้งานผ่าน URL ด้านบน
+- ถ้าต้องการรันผ่าน GitHub ให้ตั้ง `Settings > Pages > Build and deployment > Source` เป็น `Deploy from a branch`, เลือก `main` และ `/ (root)` แล้วใช้งานผ่าน URL ด้านบน
